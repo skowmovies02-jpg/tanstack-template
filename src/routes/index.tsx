@@ -87,6 +87,15 @@ function Home() {
         },
       })
 
+      if (!response.ok) {
+        let message = `Request failed with status ${response.status}`
+        try {
+          const body = await response.json()
+          if (body?.error) message = body.error
+        } catch {}
+        throw new Error(message)
+      }
+
       const reader = response.body?.getReader()
       if (!reader) {
         throw new Error('No reader found in response')
@@ -188,7 +197,7 @@ function Home() {
       const errorMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: 'assistant' as const,
-        content: 'Sorry, I encountered an error generating a response. Please set the required API keys in your environment variables.',
+        content: `Sorry, I encountered an error generating a response: ${error instanceof Error ? error.message : 'Unknown error'}`,
       }
       await addMessage(conversationId, errorMessage)
     }
